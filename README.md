@@ -29,7 +29,7 @@ Double-click `run_tests.bat`. You should see nine PASS lines and `Passed: 9   Fa
 
 ## Step 3: Compile and run your own program
 
-Drag any `.c` file onto `compile_and_run.bat`. The compiler writes `out.s`, GCC builds `out.exe`, the program runs, and its exit code is shown at the end. The value that `main` returns becomes the exit code.
+Double-click compile_and_run.bat, type the path of a .c file (for example tests\nested_call.c), and press Enter. The compiler writes out.s, GCC builds out.exe, the program runs, and its exit code is shown at the end. The value that main returns becomes the exit code.
 
 ## Supported C
 
