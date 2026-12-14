@@ -1,0 +1,9 @@
+arithmetic 9
+variables 11
+if_else 1
+while_loop 6
+function_call 7
+many_args 21
+unary_minus 10
+block_scope 1
+nested_call 10
