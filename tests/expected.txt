@@ -7,3 +7,4 @@ many_args 21
 unary_minus 10
 block_scope 1
 nested_call 10
+modulo 17

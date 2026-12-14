@@ -3,10 +3,10 @@
 #include <ctype.h>
 #include <stdlib.h>
 
-#define MAX_TOKENS 1000
+#define MAX_SOURCE 10000
+#define MAX_TOKENS (MAX_SOURCE + 1)
 #define MAX_VARIABLES 64
 #define FRAME_SIZE 256
-#define MAX_SOURCE 10000
 #define MAX_MESSAGE 100
 
 typedef struct
@@ -71,6 +71,10 @@ void tokenize(char source[])
             length = 0;
             while (is_word_char(source[i]))
             {
+                if (length >= 31)
+                {
+                    fail(line, "name or number is longer than 31 characters");
+                }
                 tokens[count].text[length] = source[i];
                 length = length + 1;
                 i = i + 1;
@@ -356,24 +360,30 @@ void parse_primary(void)
 
 void parse_term(void)
 {
-    int is_multiply = 0;
+    char op = ' ';
     parse_primary();
-    while (next_is("*") || next_is("/"))
+    while (next_is("*") || next_is("/") || next_is("%"))
     {
-        is_multiply = next_is("*");
+        op = tokens[pos].text[0];
         pos = pos + 1;
         emit_push();
         parse_primary();
         fprintf(out, "    movl %%eax, %%ecx\n");
         emit_pop("%rax");
-        if (is_multiply)
+        if (op == '*')
         {
             fprintf(out, "    imull %%ecx, %%eax\n");
+        }
+        else if (op == '/')
+        {
+            fprintf(out, "    cltd\n");
+            fprintf(out, "    idivl %%ecx\n");
         }
         else
         {
             fprintf(out, "    cltd\n");
             fprintf(out, "    idivl %%ecx\n");
+            fprintf(out, "    movl %%edx, %%eax\n");
         }
     }
 }
@@ -628,6 +638,11 @@ int main(int argc, char *argv[])
     c = fgetc(input);
     while (c != EOF)
     {
+        if (length >= MAX_SOURCE - 1)
+        {
+            printf("Error: the source file is longer than %d characters\n", MAX_SOURCE - 1);
+            return 1;
+        }
         source[length] = c;
         length = length + 1;
         c = fgetc(input);
